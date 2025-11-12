@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Categories - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="font-weight-bold">
+        <i class="fas fa-tags mr-2 text-primary"></i>Categories
+    </h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'category_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus mr-2"></i>Add Category
+    </a>
+    {% endif %}
+</div>
+
+{% if categories %}
+<div class="row">
+    {% for category in categories %}
+    <div class="col-lg-4 col-md-6 mb-4">
+        <div class="card h-100 shadow-sm item-card">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-start mb-3">
+                    <h5 class="card-title font-weight-bold mb-0">
+                        <i class="fas fa-folder text-primary mr-2"></i>{{ category.name }}
+                    </h5>
+                    {% if user.is_staff %}
+                    <div class="btn-group btn-group-sm">
+                        <a href="{% url 'category_update' category.pk %}" class="btn btn-outline-secondary" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <a href="{% url 'category_delete' category.pk %}" class="btn btn-outline-danger" title="Delete">
+                            <i class="fas fa-trash"></i>
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+                {% if category.description %}
+                <p class="card-text text-muted">{{ category.description }}</p>
+                {% endif %}
+                <div class="mt-auto">
+                    <span class="badge badge-info">
+                        <i class="fas fa-box mr-1"></i>{{ category.available_items_count }} available item{{ category.available_items_count|pluralize }}
+                    </span>
+                </div>
+            </div>
+            {% if category.available_items_count > 0 %}
+            <div class="card-footer bg-white border-top">
+                <a href="{% url 'item_list' %}?category={{ category.id }}" class="btn btn-primary btn-sm btn-block">
+                    <i class="fas fa-eye mr-2"></i>View Items
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-state-icon">
+        <i class="fas fa-tags"></i>
+    </div>
+    <h4 class="text-muted">No categories available yet</h4>
+    <p class="text-muted">Get started by creating your first category!</p>
+    {% if user.is_authenticated %}
+    <a href="{% url 'category_create' %}" class="btn btn-primary mt-3">
+        <i class="fas fa-plus mr-2"></i>Create First Category
+    </a>
+    {% else %}
+    <p class="text-muted mt-3">Please <a href="{% url 'login' %}">login</a> to create categories.</p>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ item.title }} - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'item_list' %}">Items</a></li>
+                <li class="breadcrumb-item active">{{ item.title }}</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-lg-6 mb-4">
+        <div class="card shadow-sm">
+            {% if item.image %}
+            <img src="{{ item.image.url }}" class="card-img-top rounded-custom" alt="{{ item.title }}" style="max-height: 500px; object-fit: cover;">
+            {% else %}
+            <div class="bg-light d-flex align-items-center justify-content-center rounded-custom" style="height: 400px;">
+                <div class="text-center">
+                    <i class="fas fa-image fa-5x text-muted mb-3"></i>
+                    <p class="text-muted">No image available</p>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <h1 class="card-title font-weight-bold mb-3">{{ item.title }}</h1>
+                <div class="mb-3">
+                    <p class="text-muted mb-1">
+                        <i class="fas fa-user mr-2"></i>Posted by 
+                        <a href="{% url 'profile_detail' item.owner.pk %}" class="font-weight-bold">{{ item.owner.username }}</a>
+                    </p>
+                    <p class="text-muted small mb-0">
+                        <i class="far fa-clock mr-2"></i>{{ item.created_at|date:"F d, Y" }}
+                    </p>
+                </div>
+                
+                <div class="mb-4">
+                    <h2 class="item-price mb-3">₹{{ item.price }}</h2>
+                    <div class="d-flex flex-wrap gap-2 mb-3">
+                        <span class="badge badge-info badge-lg">
+                            <i class="fas fa-tag mr-1"></i>{{ item.get_listing_type_display }}
+                        </span>
+                        {% if item.category %}
+                        <span class="badge badge-secondary badge-lg">
+                            <i class="fas fa-folder mr-1"></i>{{ item.category.name }}
+                        </span>
+                        {% endif %}
+                        <span class="badge badge-success badge-lg">
+                            <i class="fas fa-check-circle mr-1"></i>{{ item.get_condition_display }}
+                        </span>
+                    </div>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="mb-4">
+                    <h5 class="font-weight-bold mb-3">
+                        <i class="fas fa-align-left mr-2"></i>Description
+                    </h5>
+                    <p class="text-muted" style="line-height: 1.8;">{{ item.description }}</p>
+                </div>
+                
+                <hr class="my-4">
+                
+                <div class="d-flex flex-wrap">
+                    {% if user.is_authenticated and item.is_available %}
+                        {% if item.owner != user %}
+                        <a href="{% url 'checkout' item.pk %}" class="btn btn-primary btn-lg flex-fill mr-2 mb-2">
+                            <i class="fas fa-shopping-cart mr-2"></i>Purchase/Rent
+                        </a>
+                        {% else %}
+                        <a href="{% url 'item_update' item.pk %}" class="btn btn-secondary btn-lg mr-2 mb-2">
+                            <i class="fas fa-edit mr-2"></i>Edit
+                        </a>
+                        <a href="{% url 'item_delete' item.pk %}" class="btn btn-danger btn-lg mb-2">
+                            <i class="fas fa-trash mr-2"></i>Delete
+                        </a>
+                        {% endif %}
+                    {% elif not item.is_available %}
+                    <div class="alert alert-warning w-100 mb-0">
+                        <i class="fas fa-exclamation-triangle mr-2"></i>This item is no longer available.
+                    </div>
+                    {% else %}
+                    <div class="alert alert-info w-100 mb-0">
+                        <i class="fas fa-info-circle mr-2"></i>Please <a href="{% url 'login' %}" class="alert-link">login</a> to purchase this item.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if related_items %}
+<div class="mt-5">
+    <h3 class="font-weight-bold mb-4">
+        <i class="fas fa-th-large mr-2"></i>Related Items
+    </h3>
+    <div class="row">
+        {% for related in related_items %}
+        <div class="col-lg-3 col-md-4 col-sm-6 mb-4">
+            <div class="card h-100 shadow-sm item-card">
+                {% if related.image %}
+                <img src="{{ related.image.url }}" class="item-image" alt="{{ related.title }}">
+                {% else %}
+                <div class="item-image bg-light d-flex align-items-center justify-content-center">
+                    <i class="fas fa-image fa-2x text-muted"></i>
+                </div>
+                {% endif %}
+                <div class="card-body">
+                    <h6 class="card-title font-weight-bold">{{ related.title }}</h6>
+                    <p class="item-price mb-2">₹{{ related.price }}</p>
+                    {% if related.category %}
+                    <span class="badge badge-secondary small">{{ related.category.name }}</span>
+                    {% endif %}
+                </div>
+                <div class="card-footer bg-white border-top">
+                    <a href="{% url 'item_detail' related.pk %}" class="btn btn-primary btn-sm btn-block">
+                        <i class="fas fa-eye mr-1"></i>View
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}Update Profile - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-user-edit mr-2"></i>Complete Your Profile
+                </h3>
+            </div>
+            <div class="card-body">
+                {% if messages %}
+                    {% for message in messages %}
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle mr-2"></i>{{ message }}
+                        </div>
+                    {% endfor %}
+                {% endif %}
+                
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>Please complete your profile information:</strong> Year joined, Department, Section, Roll number, and UPI ID (optional).
+                </div>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    {% bootstrap_form form %}
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg btn-block">
+                            <i class="fas fa-save mr-2"></i>Save Profile
+                        </button>
+                        <a href="{% url 'dashboard' %}" class="btn btn-secondary btn-block mt-2">
+                            <i class="fas fa-times mr-2"></i>Skip for Now
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

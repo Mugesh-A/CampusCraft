@@ -1,0 +1,24 @@
+{% extends 'base.html' %}
+
+{% block title %}Transaction Details - CampusCraft{% endblock %}
+
+{% block content %}
+<h1>Transaction Details</h1>
+<div class="card">
+    <div class="card-body">
+        <h5>Item: <a href="{% url 'item_detail' transaction.item.pk %}">{{ transaction.item.title }}</a></h5>
+        <hr>
+        <p><strong>Buyer:</strong> {{ transaction.buyer.username }}</p>
+        <p><strong>Seller:</strong> {{ transaction.seller.username }}</p>
+        <p><strong>Amount:</strong> ₹{{ transaction.amount }}</p>
+        <p><strong>Type:</strong> {{ transaction.get_type_display }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-{% if transaction.status == 'completed' %}success{% elif transaction.status == 'pending' %}warning{% else %}danger{% endif %}">{{ transaction.get_status_display }}</span></p>
+        <p><strong>Date:</strong> {{ transaction.date|date:"F d, Y H:i" }}</p>
+        {% if transaction.notes %}
+        <p><strong>Notes:</strong> {{ transaction.notes }}</p>
+        {% endif %}
+    </div>
+</div>
+<a href="{% url 'dashboard' %}" class="btn btn-secondary mt-3">Back to Dashboard</a>
+{% endblock %}
+

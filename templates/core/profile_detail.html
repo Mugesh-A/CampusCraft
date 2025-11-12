@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ profile_user.username }}'s Profile - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h3>{{ profile_user.username }}</h3>
+                <p class="text-muted">{{ profile_user.email }}</p>
+                <hr>
+                <p><strong>Department:</strong> {{ profile.get_dept_display }}</p>
+                <p><strong>Section:</strong> {{ profile.get_section_display }}</p>
+                <p><strong>Roll Number:</strong> {{ profile.roll }}</p>
+                <p><strong>Year Joined:</strong> {{ profile.year_joined }}</p>
+                {% if user == profile_user %}
+                <a href="{% url 'profile_update' %}" class="btn btn-primary">Edit Profile</a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <h4>Listed Items</h4>
+        {% if items %}
+        <div class="row">
+            {% for item in items %}
+            <div class="col-md-6 mb-3">
+                <div class="card">
+                    {% if item.image %}
+                    <img src="{{ item.image.url }}" class="card-img-top" alt="{{ item.title }}" style="height: 150px; object-fit: cover;">
+                    {% endif %}
+                    <div class="card-body">
+                        <h6 class="card-title">{{ item.title }}</h6>
+                        <p class="text-primary">₹{{ item.price }}</p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="{% url 'item_detail' item.pk %}" class="btn btn-sm btn-primary">View</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <p class="text-muted">No items listed yet.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+

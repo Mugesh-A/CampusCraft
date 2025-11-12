@@ -1,0 +1,84 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Inventory - CampusCraft{% endblock %}
+
+{% block content %}
+<h1>Item Inventory (Real-Time DataTable)</h1>
+<div class="card">
+    <div class="card-body">
+        <table id="itemTable" class="table table-striped table-bordered" style="width:100%">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Owner</th>
+                    <th>Category</th>
+                    <th>Type</th>
+                    <th>Price</th>
+                    <th>Available</th>
+                    <th>Created</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Check if we have items data (fallback mode) or need AJAX
+    {% if items %}
+    // Fallback: render items directly
+    var tableData = [
+        {% for item in items %}
+        {
+            'title': '{{ item.title|escapejs }}',
+            'owner': '{{ item.owner.username|escapejs }}',
+            'category': '{{ item.category.name|escapejs|default:"N/A" }}',
+            'listing_type': '{{ item.get_listing_type_display|escapejs }}',
+            'price': '₹{{ item.price }}',
+            'is_available': '{{ item.is_available|yesno:"Yes,No" }}',
+            'created_at': '{{ item.created_at|date:"Y-m-d H:i" }}'
+        }{% if not forloop.last %},{% endif %}
+        {% endfor %}
+    ];
+    
+    $('#itemTable').DataTable({
+        data: tableData,
+        columns: [
+            { data: 'title', name: 'title' },
+            { data: 'owner', name: 'owner' },
+            { data: 'category', name: 'category' },
+            { data: 'listing_type', name: 'listing_type' },
+            { data: 'price', name: 'price' },
+            { data: 'is_available', name: 'is_available' },
+            { data: 'created_at', name: 'created_at' }
+        ],
+        order: [[6, 'desc']]
+    });
+    {% else %}
+    // AJAX mode (requires django-ajax-datatable)
+    $('#itemTable').DataTable({
+        processing: true,
+        serverSide: true,
+        ajax: {
+            url: '{% url "item_ajax_list" %}',
+            type: 'GET'
+        },
+        columns: [
+            { data: 'title', name: 'title' },
+            { data: 'owner', name: 'owner' },
+            { data: 'category', name: 'category' },
+            { data: 'listing_type', name: 'listing_type' },
+            { data: 'price', name: 'price' },
+            { data: 'is_available', name: 'is_available' },
+            { data: 'created_at', name: 'created_at' }
+        ],
+        order: [[6, 'desc']]
+    });
+    {% endif %}
+});
+</script>
+{% endblock %}
+

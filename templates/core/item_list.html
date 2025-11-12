@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Browse Items - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="font-weight-bold">
+        <i class="fas fa-th-large mr-2 text-primary"></i>Browse Items
+    </h1>
+    {% if user.is_authenticated %}
+    <a href="{% url 'item_create' %}" class="btn btn-primary">
+        <i class="fas fa-plus mr-2"></i>Post Item
+    </a>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-lg-3 col-md-4 mb-4">
+        <div class="card filter-card shadow-sm">
+            <div class="card-header">
+                <h5 class="mb-0">
+                    <i class="fas fa-filter mr-2"></i>Filters
+                </h5>
+            </div>
+            <div class="card-body">
+                <form id="filterForm" method="get">
+                    <div class="form-group">
+                        <label for="q">
+                            <i class="fas fa-search mr-1"></i>Search
+                        </label>
+                        <input type="text" class="form-control" id="q" name="q" value="{{ request.GET.q }}" placeholder="Search items...">
+                    </div>
+                    <div class="form-group">
+                        <label for="category">
+                            <i class="fas fa-tags mr-1"></i>Category
+                        </label>
+                        <select class="form-control" id="category" name="category">
+                            <option value="">All Categories</option>
+                            {% for cat in categories %}
+                            <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>{{ cat.name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="listing_type">
+                            <i class="fas fa-list mr-1"></i>Type
+                        </label>
+                        <select class="form-control" id="listing_type" name="listing_type">
+                            <option value="">All Types</option>
+                            <option value="sale" {% if request.GET.listing_type == 'sale' %}selected{% endif %}>For Sale</option>
+                            <option value="rent" {% if request.GET.listing_type == 'rent' %}selected{% endif %}>For Rent</option>
+                            <option value="exchange" {% if request.GET.listing_type == 'exchange' %}selected{% endif %}>For Exchange</option>
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block mt-3">
+                        <i class="fas fa-filter mr-2"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'item_list' %}" class="btn btn-secondary btn-block">
+                        <i class="fas fa-redo mr-2"></i>Clear
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-9 col-md-8">
+        <div id="searchResults">
+            {% if items %}
+            <div class="row">
+                {% for item in items %}
+                <div class="col-xl-4 col-lg-6 col-md-6 mb-4">
+                    <div class="card h-100 shadow-sm item-card">
+                        {% if item.image %}
+                        <img src="{{ item.image.url }}" class="item-image" alt="{{ item.title }}">
+                        {% else %}
+                        <div class="item-image bg-light d-flex align-items-center justify-content-center">
+                            <i class="fas fa-image fa-3x text-muted"></i>
+                        </div>
+                        {% endif %}
+                        <div class="card-body">
+                            <h5 class="card-title font-weight-bold">{{ item.title }}</h5>
+                            <p class="card-text text-muted small">{{ item.description|truncatewords:15 }}</p>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <span class="item-price">₹{{ item.price }}</span>
+                                <span class="badge badge-info">{{ item.get_listing_type_display }}</span>
+                            </div>
+                            <div class="mb-2">
+                                {% if item.category %}
+                                <span class="badge badge-secondary">
+                                    <i class="fas fa-tag mr-1"></i>{{ item.category.name }}
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        <div class="card-footer bg-white border-top">
+                            <a href="{% url 'item_detail' item.pk %}" class="btn btn-primary btn-block btn-sm">
+                                <i class="fas fa-eye mr-2"></i>View Details
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if is_paginated %}
+            <nav aria-label="Page navigation" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    {% if page_obj.has_previous %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                            <i class="fas fa-chevron-left"></i> Previous
+                        </a>
+                    </li>
+                    {% endif %}
+                    {% for num in page_obj.paginator.page_range %}
+                    {% if page_obj.number == num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ num }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                    {% endfor %}
+                    {% if page_obj.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if request.GET.q %}&q={{ request.GET.q }}{% endif %}">
+                            Next <i class="fas fa-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-state-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h4 class="text-muted">No items found</h4>
+                <p class="text-muted">Try adjusting your filters or search terms.</p>
+                {% if user.is_authenticated %}
+                <a href="{% url 'item_create' %}" class="btn btn-primary mt-3">
+                    <i class="fas fa-plus mr-2"></i>Post First Item
+                </a>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Live search with AJAX
+    $('#q').on('input', function() {
+        var query = $(this).val();
+        if (query.length >= 2) {
+            $.get('{% url "ajax_search_items" %}', {
+                q: query,
+                category: $('#category').val(),
+                listing_type: $('#listing_type').val()
+            }, function(data) {
+                updateSearchResults(data.items);
+            });
+        } else if (query.length === 0) {
+            location.reload();
+        }
+    });
+});
+
+function updateSearchResults(items) {
+    var html = '<div class="row">';
+    if (items.length === 0) {
+        html += '<div class="col-12"><div class="empty-state"><div class="empty-state-icon"><i class="fas fa-search"></i></div><h4 class="text-muted">No items found.</h4></div></div>';
+    } else {
+        items.forEach(function(item) {
+            html += '<div class="col-xl-4 col-lg-6 col-md-6 mb-4">';
+            html += '<div class="card h-100 shadow-sm item-card">';
+            html += '<div class="card-body">';
+            html += '<h5 class="card-title font-weight-bold">' + item.title + '</h5>';
+            html += '<p class="item-price">₹' + item.price + '</p>';
+            html += '<span class="badge badge-info">' + item.listing_type + '</span>';
+            html += '</div>';
+            html += '<div class="card-footer bg-white border-top">';
+            html += '<a href="' + item.url + '" class="btn btn-primary btn-block btn-sm">View Details</a>';
+            html += '</div>';
+            html += '</div>';
+            html += '</div>';
+        });
+    }
+    html += '</div>';
+    $('#searchResults').html(html);
+}
+</script>
+{% endblock %}

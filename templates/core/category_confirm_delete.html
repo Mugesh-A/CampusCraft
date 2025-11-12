@@ -1,0 +1,15 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Category - CampusCraft{% endblock %}
+
+{% block content %}
+<h1>Delete Category</h1>
+<p>Are you sure you want to delete "{{ object.name }}"?</p>
+<p class="text-warning">This will affect {{ object.items.count }} item{{ object.items.count|pluralize }}.</p>
+<form method="post">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">Yes, Delete</button>
+    <a href="{% url 'category_list' %}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
+

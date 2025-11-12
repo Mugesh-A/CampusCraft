@@ -1,0 +1,155 @@
+{% load bootstrap4 %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CampusCraft{% endblock %}</title>
+    {% bootstrap_css %}
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap4.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="{% url 'home' %}">
+                <i class="fas fa-graduation-cap mr-2"></i>
+                <span>CampusCraft</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav mr-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'item_list' %}">
+                            <i class="fas fa-th-large mr-1"></i>Browse Items
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'category_list' %}">
+                            <i class="fas fa-tags mr-1"></i>Categories
+                        </a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'item_create' %}">
+                            <i class="fas fa-plus-circle mr-1"></i>Post Item
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'dashboard' %}">
+                            <i class="fas fa-tachometer-alt mr-1"></i>Dashboard
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+                <ul class="navbar-nav">
+                    {% if user.is_authenticated %}
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <i class="fas fa-user-circle mr-2"></i>{{ user.username }}
+                        </a>
+                        <div class="dropdown-menu dropdown-menu-right shadow-lg" aria-labelledby="userDropdown">
+                            <a class="dropdown-item" href="{% url 'profile_detail' user.pk %}">
+                                <i class="fas fa-user text-primary"></i>
+                                <span>Profile</span>
+                            </a>
+                            <a class="dropdown-item" href="{% url 'profile_update' %}">
+                                <i class="fas fa-edit text-info"></i>
+                                <span>Edit Profile</span>
+                            </a>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="{% url 'logout' %}">
+                                <i class="fas fa-sign-out-alt text-danger"></i>
+                                <span>Logout</span>
+                            </a>
+                        </div>
+                    </li>
+                    {% else %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="{% url 'login' %}">
+                            <i class="fas fa-sign-in-alt mr-1"></i>Login
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link btn btn-light btn-sm ml-2" href="{% url 'signup' %}" style="color: #667eea !important;">
+                            <i class="fas fa-user-plus mr-1"></i>Sign Up
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container-fluid px-3 px-md-5">
+        {% if messages %}
+        <div class="messages mt-3">
+            {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+                <i class="fas fa-{% if message.tags == 'success' %}check-circle{% elif message.tags == 'error' or message.tags == 'danger' %}exclamation-circle{% elif message.tags == 'warning' %}exclamation-triangle{% else %}info-circle{% endif %} mr-2"></i>
+                {{ message }}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="bg-light mt-auto">
+        <div class="container py-4">
+            <div class="row">
+                <div class="col-md-6 text-center text-md-left mb-3 mb-md-0">
+                    <h5 class="font-weight-bold mb-2">CampusCraft</h5>
+                    <p class="text-muted small mb-0">Your campus marketplace for buying, selling, and exchanging items.</p>
+                </div>
+                <div class="col-md-6 text-center text-md-right">
+                    <p class="mb-0 text-muted small">
+                        <i class="far fa-copyright"></i> 2024 CampusCraft. All rights reserved.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    {% bootstrap_javascript jquery=True %}
+    <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap4.min.js"></script>
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getAuth, GoogleAuthProvider, signInWithPopup } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+        
+        const firebaseConfig = {
+            apiKey: "{{ FIREBASE_CONFIG.apiKey }}",
+            authDomain: "{{ FIREBASE_CONFIG.authDomain }}",
+            projectId: "{{ FIREBASE_CONFIG.projectId }}",
+            storageBucket: "{{ FIREBASE_CONFIG.storageBucket }}",
+            messagingSenderId: "{{ FIREBASE_CONFIG.messagingSenderId }}",
+            appId: "{{ FIREBASE_CONFIG.appId }}",
+            measurementId: "{{ FIREBASE_CONFIG.measurementId }}"
+        };
+        
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const provider = new GoogleAuthProvider();
+        
+        // Make auth available globally
+        window.firebaseAuth = auth;
+        window.firebaseSignInWithPopup = signInWithPopup;
+        window.firebaseProvider = provider;
+        window.allowedEmailDomain = "{{ ALLOWED_EMAIL_DOMAIN }}";
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

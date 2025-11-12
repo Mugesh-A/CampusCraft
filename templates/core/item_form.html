@@ -1,0 +1,132 @@
+{% extends 'base.html' %}
+{% load bootstrap4 %}
+
+{% block title %}{% if object %}Edit{% else %}Create{% endif %} Item - CampusCraft{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-12">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="{% url 'home' %}">Home</a></li>
+                <li class="breadcrumb-item"><a href="{% url 'item_list' %}">Items</a></li>
+                <li class="breadcrumb-item active">{% if object %}Edit{% else %}Create{% endif %} Item</li>
+            </ol>
+        </nav>
+    </div>
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-header">
+                <h3 class="mb-0">
+                    <i class="fas fa-{% if object %}edit{% else %}plus-circle{% endif %} mr-2"></i>
+                    {% if object %}Edit{% else %}Create{% endif %} Item Listing
+                </h3>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="itemForm">
+                    {% csrf_token %}
+                    
+                    {% for field in form %}
+                        {% if field.name == 'category' %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">
+                                <i class="fas fa-tags mr-1"></i>{{ field.label }}
+                            </label>
+                            <div class="input-group">
+                                {{ field }}
+                                <div class="input-group-append">
+                                    {% if user.is_authenticated %}
+                                    <a href="{% url 'category_create' %}" class="btn btn-outline-secondary" target="_blank" title="Add new category">
+                                        <i class="fas fa-plus mr-1"></i>Add
+                                    </a>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if user.is_authenticated %}
+                            <small class="form-text text-muted">
+                                <i class="fas fa-info-circle mr-1"></i>
+                                No category available? <a href="{% url 'category_list' %}">View all categories</a> or <a href="{% url 'category_create' %}" target="_blank">create a new one</a>.
+                            </small>
+                            {% endif %}
+                        </div>
+                        {% elif field.name == 'image' %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">
+                                <i class="fas fa-image mr-1"></i>{{ field.label }}
+                            </label>
+                            <div class="custom-file">
+                                {{ field }}
+                                <label class="custom-file-label" for="{{ field.id_for_label }}">Choose file...</label>
+                            </div>
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                        {% else %}
+                        <div class="form-group">
+                            <label for="{{ field.id_for_label }}">
+                                {% if field.name == 'title' %}
+                                <i class="fas fa-heading mr-1"></i>
+                                {% elif field.name == 'description' %}
+                                <i class="fas fa-align-left mr-1"></i>
+                                {% elif field.name == 'price' %}
+                                <i class="fas fa-rupee-sign mr-1"></i>
+                                {% elif field.name == 'listing_type' %}
+                                <i class="fas fa-list mr-1"></i>
+                                {% elif field.name == 'condition' %}
+                                <i class="fas fa-check-circle mr-1"></i>
+                                {% endif %}
+                                {{ field.label }}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                            <small class="form-text text-muted">{{ field.help_text }}</small>
+                            {% endif %}
+                            {% if field.errors %}
+                            <div class="text-danger small">{{ field.errors }}</div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    <div class="form-group mt-4">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="fas fa-{% if object %}save{% else %}plus{% endif %} mr-2"></i>
+                            {% if object %}Update{% else %}Create{% endif %} Item
+                        </button>
+                        <a href="{% url 'item_list' %}" class="btn btn-secondary btn-lg ml-2">
+                            <i class="fas fa-times mr-2"></i>Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if user.is_authenticated %}
+<script>
+// Refresh category dropdown after creating category in popup
+$(document).ready(function() {
+    // Check if we're returning from category creation
+    var urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('category_created')) {
+        // Reload to refresh category list
+        location.reload();
+    }
+    
+    // Update custom file label
+    $('.custom-file-input').on('change', function() {
+        var fileName = $(this).val().split('\\').pop();
+        $(this).next('.custom-file-label').html(fileName || 'Choose file...');
+    });
+});
+</script>
+{% endif %}
+{% endblock %}
